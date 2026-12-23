@@ -621,7 +621,7 @@ function release(e){
   if (!drag || e.pointerId!==drag.id) return;
   const dr=drag; drag=null; s2.classList.remove('dragging');
   if (opened) return;
-  if (!dr.moved){ if (dr.tag){ note.classList.add('show'); } else if (tagRead) nudge('trascina il nastro, in qualunque direzione ✨'); return; }
+  if (!dr.moved){ if (dr.tag){ openNote(); } else if (tagRead) nudge('trascina il nastro, in qualunque direzione ✨'); return; }
   // a quick flick counts too
   const [t0,d0]=dr.hist[0], [t1,d1]=dr.hist[dr.hist.length-1], v=len(sub(d1,d0))/Math.max(16,t1-t0);
   if (e.type==='pointerup' && len(dr.d)>16 && v>.35){ untie(norm(dr.d)); return; }
@@ -635,7 +635,10 @@ function springBack(d0){
     springing = t<1 ? requestAnimationFrame(step) : 0; if (t>=1){ setTail(TAIL0); tension(0); } };
   springing=requestAnimationFrame(step);
 }
+let noteAt=0;
+function openNote(){ note.classList.add('show'); noteAt=performance.now(); }
 note.addEventListener('click', ()=>{
+  if (performance.now()-noteAt<500) return;   // the phone's own click from the tap that opened it
   note.classList.remove('show');
   if (!tagRead){ tagRead=true; s2.classList.add('read'); hint2.textContent='ora tira il nastro'; }
 });
@@ -669,6 +672,13 @@ function untie(dir){
     $('emerge').classList.add('up');
     setTimeout(()=>$('end').classList.remove('hidden'), 3400);
   }, 430);
+}
+
+/* ===================== final page takes over ===================== */
+{
+  const end=$('end'), off=()=>{ stage.style.display='none'; $('emerge').style.display='none'; $('loading').style.display='none'; };
+  const check=()=>{ if (!end.classList.contains('hidden')) setTimeout(off, 950); };
+  new MutationObserver(check).observe(end, {attributes:true, attributeFilter:['class']});
 }
 
 /* ===================== start ===================== */
